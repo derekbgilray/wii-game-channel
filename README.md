@@ -39,3 +39,7 @@ at the top of `source/dot.c`.
     docs/PLAN.md     milestones, decisions, WAD safety gate
 
 Never commit WADs, NAND dumps or console keys. `.gitignore` blocks the usual names.
+
+## License
+
+[MIT](LICENSE)
