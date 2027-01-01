@@ -25,8 +25,11 @@ No local compiler? Push to GitHub and download `sd-card` from the Actions run.
 
 ## Controls
 
-Point at the TV to move the dot. A switches between pointing (yellow) and tilting
-(green), B centers the dot, HOME exits. If tilt moves the wrong way, flip
+Choose a Mii with Up, Down and A, or "No Mii" for a plain dot. The dot takes the
+Mii's name and favorite color.
+
+Point at the TV to move the dot. A switches between pointing and tilting, B centers
+the dot, - reopens the Mii list, HOME exits. If tilt moves the wrong way, flip
 `TILT_RIGHT_SIGN` or `TILT_DOWN_SIGN` in `source/main.c`. Speed and smoothing are
 at the top of `source/dot.c`.
 
@@ -34,9 +37,24 @@ at the top of `source/dot.c`.
 
     source/main.c    Wii setup, controls, main loop
     source/dot.c     dot movement and drawing, no Wii code
-    tests/           PC tests for dot.c, run with `make test`
+    source/mii.c     turns the Mii file into names and colors, no Wii code
+    source/mii_wii.c reads the Mii file from the console
+    source/picker.c  the Mii list, no Wii code
+    source/player.c  the dot with its color and name, no Wii code
+    source/text.c    pixel font, no Wii code
+    tests/           PC tests, run with `make test`
     hbc/meta.xml     Homebrew Channel listing
     docs/PLAN.md     milestones, decisions, WAD safety gate
+
+## Miis
+
+The game only ever reads the console's Miis: names and favorite colors, no faces.
+It never changes them or copies them to the SD card, and `make test` fails if the
+code gains a call that could write to the Wii's storage. Never commit Mii data; the
+tests use made-up Miis. In Dolphin, the list shows the Miis in Dolphin's own storage.
+
+If the list shows an error, the Miis could not be read. -102 means the Wii refused
+access, -106 means there is no Mii file, and -1000 means the file looks damaged.
 
 Never commit WADs, NAND dumps or console keys. `.gitignore` blocks the usual names.
 

@@ -6,10 +6,18 @@
 ifeq ($(MAKECMDGOALS),test)
 # PC-only tests, no Wii compiler needed
 .PHONY: test
+PC_SOURCES := $(addprefix source/,dot.c mii.c picker.c player.c text.c)
 test:
 	@mkdir -p build-test
+	@# The console's Miis are read-only: fail if anything could write to its storage.
+	@if grep -nE 'ISFS_(Write|Create|Delete|Rename|SetAttr|Format|OPEN_WRITE|OPEN_RW)|IOS_(Open|Write|Ioctl)' source/*; \
+		then echo "source/ must never write to the Wii's storage"; exit 1; fi
+	@if grep -n 'ISFS_Open' source/* | grep -v 'ISFS_OPEN_READ'; \
+		then echo "ISFS_Open must use ISFS_OPEN_READ"; exit 1; fi
 	cc -Wall -Wextra -g -o build-test/test_dot tests/test_dot.c source/dot.c
+	cc -Wall -Wextra -g -fsanitize=address,undefined -o build-test/test_mii tests/test_mii.c $(PC_SOURCES)
 	./build-test/test_dot
+	./build-test/test_mii
 else
 
 ifeq ($(strip $(DEVKITPPC)),)

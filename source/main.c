@@ -1,13 +1,19 @@
-// Placeholder game: move a dot around the screen with the Wii Remote.
+// Placeholder game: pick a Mii, then move its dot around with the Wii Remote.
+//   Up, Down, A       choose in the Mii list
 //   Point at the TV   the dot follows
 //   A                 switch between pointing and tilting
 //   B                 put the dot back in the middle
+//   -                 back to the Mii list
 //   HOME              exit
 #include <stdlib.h>
 #include <gccore.h>
 #include <ogc/conf.h>
 #include <wiiuse/wpad.h>
 #include "dot.h"
+#include "mii_wii.h"
+#include "picker.h"
+#include "player.h"
+#include "text.h"
 
 #define DOT_RADIUS 16.0f
 
@@ -35,6 +41,23 @@ static void video_init(void)
 		VIDEO_WaitVSync();
 }
 
+static void move_dot(dot_t *dot, area_t area, bool tilting)
+{
+	u32 type;
+	if (WPAD_Probe(WPAD_CHAN_0, &type) != WPAD_ERR_NONE)
+		return;
+	if (tilting) {
+		orient_t tilt;
+		WPAD_Orientation(WPAD_CHAN_0, &tilt);
+		dot_tilt(dot, area, tilt.roll * TILT_RIGHT_SIGN, tilt.pitch * TILT_DOWN_SIGN);
+	} else {
+		ir_t ir;
+		WPAD_IR(WPAD_CHAN_0, &ir);
+		if (ir.valid) // pointing off screen leaves the dot where it is
+			dot_follow(dot, area, ir.x, ir.y);
+	}
+}
+
 int main(void)
 {
 	video_init();
@@ -47,42 +70,66 @@ int main(void)
 	float ry = DOT_RADIUS;
 	float rx = CONF_GetAspectRatio() == CONF_ASPECT_16_9 ? ry * 0.75f : ry;
 
+	static mii_t miis[MII_SLOTS];
+	int status = mii_load(miis, MII_SLOTS); // a count, or a negative error
+	picker_t picker;
+	picker_init(&picker, status);
+	bool picking = true;
+
+	player_t player = { rx, ry, NULL };
 	dot_t dot;
 	dot_center(&dot, area);
 	dot_t drawn[2] = { dot, dot }; // where the dot was last drawn in each buffer
 	bool tilting = false;
+	int redraw = 2; // buffers that still need the whole screen drawn
 	int back = 1;
 
 	while (SYS_MainLoop()) {
 		WPAD_ScanPads();
 		u32 down = WPAD_ButtonsDown(WPAD_CHAN_0);
+		u32 held = WPAD_ButtonsHeld(WPAD_CHAN_0);
 		if (down & WPAD_BUTTON_HOME)
 			break;
-		if (down & WPAD_BUTTON_A)
-			tilting = !tilting;
-		if (down & WPAD_BUTTON_B)
-			dot_center(&dot, area);
 
-		u32 type;
-		if (WPAD_Probe(WPAD_CHAN_0, &type) == WPAD_ERR_NONE) {
-			if (tilting) {
-				orient_t tilt;
-				WPAD_Orientation(WPAD_CHAN_0, &tilt);
-				dot_tilt(&dot, area, tilt.roll * TILT_RIGHT_SIGN, tilt.pitch * TILT_DOWN_SIGN);
-			} else {
-				ir_t ir;
-				WPAD_IR(WPAD_CHAN_0, &ir);
-				if (ir.valid) // pointing off screen leaves the dot where it is
-					dot_follow(&dot, area, ir.x, ir.y);
+		canvas_t c = { xfb[back], rmode->fbWidth, rmode->fbWidth, rmode->xfbHeight };
+		if (picking) {
+			if (down & WPAD_BUTTON_A) {
+				player.mii = picker_choice(&picker, miis);
+				picking = false;
+				redraw = 2;
+			} else if (picker_move(&picker, held & WPAD_BUTTON_UP, held & WPAD_BUTTON_DOWN)) {
+				redraw = 2;
 			}
+		} else {
+			if (down & WPAD_BUTTON_MINUS) {
+				picking = true;
+				redraw = 2;
+			}
+			if (down & WPAD_BUTTON_A)
+				tilting = !tilting;
+			if (down & WPAD_BUTTON_B)
+				dot_center(&dot, area);
+			move_dot(&dot, area, tilting);
 		}
 
-		// Draw on the hidden buffer, then show it. Only the old dot needs erasing.
-		canvas_t c = { xfb[back], rmode->fbWidth, rmode->fbWidth, rmode->xfbHeight };
-		dot_t old = drawn[back];
-		draw_fill(c, old.x - rx - 2, old.y - ry - 2, old.x + rx + 3, old.y + ry + 3, COL_BACKGROUND);
-		draw_dot(c, dot.x, dot.y, rx, ry, tilting ? COL_TILT : COL_POINTER);
-		drawn[back] = dot;
+		// Draw on the hidden buffer, then show it.
+		if (picking) {
+			if (redraw > 0)
+				picker_draw(&picker, c, area, miis, status);
+		} else {
+			// Only what moved needs erasing, unless the list was just on screen.
+			if (redraw > 0)
+				draw_fill(c, 0, 0, c.w, c.h, COL_BACKGROUND);
+			else
+				player_erase(c, area, player, drawn[back]);
+			draw_fill(c, area.margin, area.margin, area.margin + text_width("POINT", 1),
+			          area.margin + TEXT_H_PX(1), COL_BACKGROUND);
+			draw_text(c, area.margin, area.margin, 1, tilting ? "TILT" : "POINT", COL_TEXT);
+			player_draw(c, area, player, dot, tilting ? COL_TILT : COL_POINTER);
+			drawn[back] = dot;
+		}
+		if (redraw > 0)
+			redraw--;
 
 		VIDEO_SetNextFramebuffer(xfb[back]);
 		VIDEO_Flush();

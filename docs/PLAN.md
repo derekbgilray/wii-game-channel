@@ -2,8 +2,9 @@
 
 **Goal:** a game you wrote, with its own icon on the Wii Menu.
 **Assumption:** this is an original homebrew game, not a repackaged commercial one.
-**Status:** placeholder game written (a dot moved by the Wii Remote). Its movement
-and drawing pass tests on a PC. Not yet compiled for, or run on, a Wii.
+**Status:** placeholder game written (pick a Mii, then move its dot with the Wii
+Remote). The logic passes tests on a PC and GitHub Actions compiles it for the Wii.
+Not yet confirmed on a real Wii, including whether it is allowed to read the Miis.
 
 ## Main decision: build the game first, the WAD last
 
@@ -41,6 +42,8 @@ Each one ends with something you can check on the TV.
 
 1. **Boots.** A dot follows the Wii Remote by pointing or tilting, HOME exits.
    *Done when:* it runs in Dolphin and on the Wii, and exits cleanly.
+   *Added:* a Mii picker. The dot takes a saved Mii's name and favorite color.
+   *Done when:* the real Wii lists its own Miis, and the chosen one shows in the game.
 2. **Draws.** Add GRRLIB, a sprite, and a steady 60 fps loop.
    *Done when:* a sprite follows the pointer smoothly on the real Wii.
 3. **Plays.** One mechanic, one level, win and lose, restart.

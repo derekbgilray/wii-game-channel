@@ -9,3 +9,10 @@ dist/
 *.key
 keys.bin
 nand*.bin
+# Mii data: never commit
+RFL_DB*
+*.mii
+*.miigx
+*.mae
+*.rcd
+*.rsd
