@@ -1,0 +1,88 @@
+# Plan: original Wii game, installed as a channel
+
+**Goal:** a game you wrote, with its own icon on the Wii Menu.
+**Assumption:** this is an original homebrew game, not a repackaged commercial one.
+**Status:** milestone 1 code written, not yet compiled or run.
+
+## Main decision: build the game first, the WAD last
+
+A WAD is only the installer. Everything that makes the game good happens in a
+`.dol` program launched from the Homebrew Channel, where a bug means a reboot.
+A bad WAD can stop the Wii Menu from loading, so it gets built once, at the end.
+
+| | Forwarder WAD (recommended) | Full game inside the WAD |
+|---|---|---|
+| What is installed | A tiny launcher | The whole game |
+| Game lives on | SD card | Wii internal memory |
+| Updating the game | Copy one file | Rebuild and reinstall the WAD |
+| Risky installs | Once | Every release |
+| Works without the SD card | No | Yes |
+
+Start with the forwarder. Revisit a full WAD only if running without the SD
+card matters, and only when the game has stopped changing.
+
+## Tools
+
+| Job | Tool |
+|---|---|
+| Compiler and Wii library | devkitPPC + libogc (the `wii-dev` package group) |
+| 2D graphics | GRRLIB, added in milestone 2 |
+| Fast test | Dolphin on the PC |
+| Real test | Homebrew Channel, by SD card or `make run` over Wi-Fi |
+| Channel packaging | CustomizeMii (Windows) |
+| Automatic builds | GitHub Actions, already configured |
+
+Language is C. It matches the official examples, so there is more to copy from.
+
+## Milestones
+
+Each one ends with something you can check on the TV.
+
+1. **Boots.** Text on screen, pointer position, rumble on A, HOME exits.
+   *Done when:* it runs in Dolphin and on the Wii, and exits cleanly.
+2. **Draws.** Add GRRLIB, a sprite, and a steady 60 fps loop.
+   *Done when:* a sprite follows the pointer smoothly on the real Wii.
+3. **Plays.** One mechanic, one level, win and lose, restart.
+   *Done when:* someone else can play it without instructions.
+4. **Feels finished.** Title screen, sound, music, saving to SD.
+   *Done when:* the save survives a power cycle, and a missing SD card
+   shows a message instead of crashing.
+5. **Becomes a channel.** Forwarder WAD with custom icon, banner and sound.
+   *Done when:* the safety gate below is passed and the channel launches the game.
+
+Keep game rules (movement, collision, scoring) in files that do not include
+Wii headers. They can then be tested on a PC.
+
+## Milestone 5 safety gate
+
+Do not install the WAD until every box is checked.
+
+- [ ] Priiloader is installed and its menu opens (hold RESET while powering on)
+- [ ] A NAND backup from this Wii exists, with a copy on the PC
+- [ ] BootMii status is known: boot2 or IOS only
+- [ ] Title ID is type `00010001` with a 4-character code that matches nothing
+      already installed and no known game. Never use `00000001` (system titles)
+- [ ] WAD contains only this channel: no IOS, no System Menu
+- [ ] Banner and icon use original art and kept the base template's layout
+- [ ] WAD installs in Dolphin, and both the banner and the launch work there
+- [ ] The uninstall steps are written down before installing
+
+Dolphin passing is necessary, not sufficient. It can accept things a real Wii
+rejects, which is why the backup and Priiloader come first.
+
+## Open questions
+
+1. What is the game? This sets the scope of milestones 2 and 3.
+2. Which controls: pointer, tilt, or buttons only?
+3. Is BootMii installed as boot2, or only as IOS?
+4. What should the channel be called, and what 4-character ID?
+
+## References
+
+- devkitPro setup: https://devkitpro.org/wiki/Getting_Started
+- Official examples: https://github.com/devkitPro/wii-examples
+- GRRLIB: https://github.com/GRRLIB/GRRLIB
+- CustomizeMii: https://www.wiibrew.org/wiki/CustomizeMii
+- Brick types and prevention: https://wii.hacks.guide/bricks
+- NAND backup: https://wii.hacks.guide/nand-backup
+- Title IDs: https://wiibrew.org/wiki/Title_ID

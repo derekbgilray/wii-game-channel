@@ -1,0 +1,10 @@
+build/
+dist/
+*.elf
+*.dol
+*.map
+*.wad
+# console-specific secrets and dumps: never commit
+*.key
+keys.bin
+nand*.bin

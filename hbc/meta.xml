@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+  <name>Wii Game Channel</name>
+  <version>0.1.0</version>
+  <short_description>Original Wii homebrew game</short_description>
+  <long_description>Milestone 1: boot, controller input, clean exit.</long_description>
+</app>
