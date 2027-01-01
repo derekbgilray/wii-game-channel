@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <app version="1">
   <name>Wii Game Channel</name>
-  <version>0.3.0</version>
+  <version>0.4.0</version>
   <short_description>Original Wii homebrew game</short_description>
   <long_description>Pick one of your Miis, then move its dot with the Wii Remote.
 A: switch pointing and tilting. B: center. -: Mii list. HOME: exit.
+1 on the Mii list: controller test.
 Your Miis are only read, never changed.</long_description>
 </app>

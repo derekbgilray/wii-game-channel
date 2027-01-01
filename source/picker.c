@@ -69,7 +69,7 @@ void picker_draw(const picker_t *p, canvas_t c, area_t a, const mii_t *miis, int
 		draw_text(c, left, y + 16, 1, "No Miis are saved on this Wii.", COL_TEXT);
 	}
 	snprintf(line, sizeof line, "%d/%d", p->selected + 1, p->count);
-	int foot = a.h - a.margin - TEXT_H_PX(1);
-	draw_text(c, left, foot, 1, "Up/Down: move   A: choose", COL_TEXT);
-	draw_text(c, right - 8 - text_width(line, 1), foot, 1, line, COL_TEXT);
+	draw_text(c, right - 8 - text_width(line, 1), a.margin + 8, 1, line, COL_TEXT);
+	draw_text(c, left, a.h - a.margin - TEXT_H_PX(1), 1,
+	          "Up/Down: move  A: choose  1: controller test", COL_TEXT);
 }

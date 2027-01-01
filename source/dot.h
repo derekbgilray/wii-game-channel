@@ -12,6 +12,7 @@ typedef struct { uint32_t *px; int stride; int w, h; } canvas_t; // stride in pi
 #define COL_POINTER    0xD210D292u // yellow
 #define COL_TILT       0x90369022u // green
 #define COL_TEXT       0xC485C47Du // light gray
+#define COL_DIM        0x918C917Au // gray
 #define COL_SELECTED   0x50A05070u // lighter blue, behind the chosen row
 
 void dot_center(dot_t *d, area_t a);

@@ -44,6 +44,8 @@ Each one ends with something you can check on the TV.
    *Done when:* it runs in Dolphin and on the Wii, and exits cleanly.
    *Added:* a Mii picker. The dot takes a saved Mii's name and favorite color.
    *Done when:* the real Wii lists its own Miis, and the chosen one shows in the game.
+   *Added:* a controller test, to learn what works before choosing the mechanic.
+   *Done when:* every controller we own has been tried on each page.
 2. **Draws.** Add GRRLIB, a sprite, and a steady 60 fps loop.
    *Done when:* a sprite follows the pointer smoothly on the real Wii.
 3. **Plays.** One mechanic, one level, win and lose, restart.
@@ -56,6 +58,17 @@ Each one ends with something you can check on the TV.
 
 Keep game rules (movement, collision, scoring) in files that do not include
 Wii headers. They can then be tested on a PC.
+
+## Webcam idea
+
+Big movements only: jump, duck and side to side, for one or two people. Compare each
+picture to an empty background and follow each person's outline in their own half.
+
+1. Check that the Wii lists the webcam on the controller test's USB page.
+2. Get a picture from it. This is the hard part: it needs our own driver.
+3. Detect the movements, in PC-tested code.
+
+Stop after step 1 or 2 if it fails. The remote's infrared camera is the fallback.
 
 ## Milestone 5 safety gate
 

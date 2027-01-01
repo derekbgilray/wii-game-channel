@@ -33,6 +33,24 @@ the dot, - reopens the Mii list, HOME exits. If tilt moves the wrong way, flip
 `TILT_RIGHT_SIGN` or `TILT_DOWN_SIGN` in `source/main.c`. Speed and smoothing are
 at the top of `source/dot.c`.
 
+### Controller test
+
+Press 1 on the Mii list. - and + change page, HOME goes back. It shows whichever
+remote is being pressed.
+
+| Page | Shows |
+|---|---|
+| Wii Remote | buttons, motion, gestures, pointer, battery; B rumbles, 2 beeps |
+| Plugged in | Nunchuk or Classic Controller, and the Balance Board |
+| GameCube | buttons, sticks, triggers; B on it rumbles |
+| Lights | the infrared points the remote's camera sees |
+| MotionPlus | turning speed on all three axes, without a Nunchuk plugged in |
+| Everyone | all connected controllers at once |
+| USB | vendor and product numbers of USB devices, to see if a webcam is noticed |
+
+If a direction reads backwards, flip its sign in `to_vec` in `source/lab_wii.c`.
+Gesture sensitivity is at the top of `source/motion.c`.
+
 ## Layout
 
     source/main.c    Wii setup, controls, main loop
@@ -41,6 +59,9 @@ at the top of `source/dot.c`.
     source/mii_wii.c reads the Mii file from the console
     source/picker.c  the Mii list, no Wii code
     source/player.c  the dot with its color and name, no Wii code
+    source/lab.c     controller test screens, no Wii code
+    source/lab_wii.c reads the controllers for the test
+    source/motion.c  gestures and turning speed, no Wii code
     source/text.c    pixel font, no Wii code
     tests/           PC tests, run with `make test`
     hbc/meta.xml     Homebrew Channel listing

@@ -1,5 +1,6 @@
 // Placeholder game: pick a Mii, then move its dot around with the Wii Remote.
 //   Up, Down, A       choose in the Mii list
+//   1                 controller test, from the Mii list
 //   Point at the TV   the dot follows
 //   A                 switch between pointing and tilting
 //   B                 put the dot back in the middle
@@ -10,6 +11,7 @@
 #include <ogc/conf.h>
 #include <wiiuse/wpad.h>
 #include "dot.h"
+#include "lab_wii.h"
 #include "mii_wii.h"
 #include "picker.h"
 #include "player.h"
@@ -62,8 +64,9 @@ int main(void)
 {
 	video_init();
 	WPAD_Init();
-	WPAD_SetDataFormat(WPAD_CHAN_0, WPAD_FMT_BTNS_ACC_IR);
-	WPAD_SetVRes(WPAD_CHAN_0, rmode->fbWidth, rmode->xfbHeight);
+	PAD_Init();
+	WPAD_SetDataFormat(WPAD_CHAN_ALL, WPAD_FMT_BTNS_ACC_IR);
+	WPAD_SetVRes(WPAD_CHAN_ALL, rmode->fbWidth, rmode->xfbHeight);
 
 	area_t area = { rmode->fbWidth, rmode->xfbHeight, 32 };
 	// A widescreen TV stretches the picture sideways, so draw narrower to stay round.
@@ -90,6 +93,12 @@ int main(void)
 		u32 held = WPAD_ButtonsHeld(WPAD_CHAN_0);
 		if (down & WPAD_BUTTON_HOME)
 			break;
+
+		if (picking && (down & WPAD_BUTTON_1)) {
+			lab_run(rmode, xfb, &back, area);
+			redraw = 2;
+			continue;
+		}
 
 		canvas_t c = { xfb[back], rmode->fbWidth, rmode->fbWidth, rmode->xfbHeight };
 		if (picking) {
