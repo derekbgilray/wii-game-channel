@@ -2,7 +2,8 @@
 
 **Goal:** a game you wrote, with its own icon on the Wii Menu.
 **Assumption:** this is an original homebrew game, not a repackaged commercial one.
-**Status:** milestone 1 code written, not yet compiled or run.
+**Status:** placeholder game written (a dot moved by the Wii Remote). Its movement
+and drawing pass tests on a PC. Not yet compiled for, or run on, a Wii.
 
 ## Main decision: build the game first, the WAD last
 
@@ -38,7 +39,7 @@ Language is C. It matches the official examples, so there is more to copy from.
 
 Each one ends with something you can check on the TV.
 
-1. **Boots.** Text on screen, pointer position, rumble on A, HOME exits.
+1. **Boots.** A dot follows the Wii Remote by pointing or tilting, HOME exits.
    *Done when:* it runs in Dolphin and on the Wii, and exits cleanly.
 2. **Draws.** Add GRRLIB, a sprite, and a steady 60 fps loop.
    *Done when:* a sprite follows the pointer smoothly on the real Wii.
@@ -58,7 +59,8 @@ Wii headers. They can then be tested on a PC.
 Do not install the WAD until every box is checked.
 
 - [ ] Priiloader is installed and its menu opens (hold RESET while powering on)
-- [ ] A NAND backup from this Wii exists, with a copy on the PC
+- [x] A NAND backup from this Wii exists
+- [ ] That backup is also copied to the PC
 - [ ] BootMii status is known: boot2 or IOS only
 - [ ] Title ID is type `00010001` with a 4-character code that matches nothing
       already installed and no known game. Never use `00000001` (system titles)

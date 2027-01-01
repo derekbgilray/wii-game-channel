@@ -3,6 +3,15 @@
 #---------------------------------------------------------------------------------
 .SUFFIXES:
 #---------------------------------------------------------------------------------
+ifeq ($(MAKECMDGOALS),test)
+# PC-only tests, no Wii compiler needed
+.PHONY: test
+test:
+	@mkdir -p build-test
+	cc -Wall -Wextra -g -o build-test/test_dot tests/test_dot.c source/dot.c
+	./build-test/test_dot
+else
+
 ifeq ($(strip $(DEVKITPPC)),)
 $(error "Please set DEVKITPPC in your environment. export DEVKITPPC=<path to>devkitPPC")
 endif
@@ -145,3 +154,5 @@ $(OFILES_SOURCES) : $(HFILES)
 #---------------------------------------------------------------------------------
 endif
 #---------------------------------------------------------------------------------
+
+endif
