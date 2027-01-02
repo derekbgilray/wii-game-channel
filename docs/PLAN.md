@@ -4,7 +4,7 @@
 **Assumption:** this is an original homebrew game, not a repackaged commercial one.
 **Status:** runs on a real Wii from the Homebrew Channel. Reading the saved Miis,
 pointing, tilting and the controller test are confirmed there. Not tried yet:
-MotionPlus, the Balance Board, and anything to do with the webcam.
+MotionPlus, the Balance Board, and anything to do with the webcam or microphone.
 
 ## Main decision: build the game first, the WAD last
 
@@ -91,6 +91,18 @@ The camera is a Ubisoft/Hercules WC04, which was sold for the Wii game Your Shap
    pictures, so expect to tune it with real ones.*
 
 Stop after step 1 or 2 if it fails. The remote's infrared camera is the fallback.
+
+## Microphone idea
+
+Use a standard USB microphone for loudness, claps, blowing and humming. The Logitech
+one sold with Rock Band and Guitar Hero (046D:0A03) is the best bet. Wii Speak is ruled
+out: it needs firmware from Nintendo's games. Understanding words is not a goal.
+
+The driver (`source/mic_wii.c`) and the listening code (`source/sound.c`) are written.
+The listening is tested with made-up sounds only, and the driver has never run.
+
+*Still to do:* try a real microphone, and tune the settings at the top of `sound.c`.
+Check that sound from the TV does not set it off. Players should not need one.
 
 ## Milestone 5 safety gate
 

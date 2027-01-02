@@ -125,7 +125,7 @@ static void test_screens(const char *dir)
 	for (int p = 0; p < PAGE_COUNT; p++, lab_page(&l, 1)) draw(&l, &in, NULL, ""); // nothing connected
 	assert(l.page == PAGE_REMOTE);
 	lab_page(&l, -1);
-	assert(l.page == PAGE_USB);
+	assert(l.page == PAGE_COUNT - 1);
 
 	lab_remote_t *r = &in.remote[1];
 	*r = (lab_remote_t){ .on = true, .held = 1 | 64, .buttons = remote_b, .battery = 85, .g = { 0.3f, -0.2f, 0.9f },
@@ -153,8 +153,25 @@ static void test_screens(const char *dir)
 	lab_update(&l, &in);
 	assert(l.shown == 1);
 
-	static const char *names[] = { "remote", "nunchuk", "gamecube", "lights", "mplus_wait", "everyone", "usb" };
+	static const char *names[] = { "remote", "nunchuk", "gamecube", "lights", "mplus_wait", "everyone", "usb", "sound_none" };
 	for (int p = 0; p < PAGE_COUNT; p++) { l.page = p; draw(&l, &in, dir, names[p]); }
+	sound_start(&in.mic.sound, 16000);
+	for (int i = 0; i < 16000; i++) {
+		int16_t v = 200 * sinf(i * 0.9f) + (i > 9000 ? 9000 * sinf(2 * PI * 220 * i / 16000) : 0);
+		sound_hear(&in.mic.sound, &v, 1);
+	}
+	in.mic.state = MIC_ON;
+	in.mic.vendor = 0x46D; in.mic.product = 0xA03; in.mic.rate = 22050; in.mic.packets = 123456; in.mic.lost = 12;
+	in.mic.sound.claps = 3;
+	l.page = PAGE_SOUND;
+	draw(&l, &in, dir, "sound");
+	in.mic.sound.level = NAN;
+	in.mic.sound.pitch = INFINITY;
+	memset(in.mic.sound.history, 255, SOUND_HISTORY);
+	draw(&l, &in, NULL, "");
+	in.mic.state = MIC_ERROR;
+	in.mic.error = -7005;
+	draw(&l, &in, dir, "sound_error");
 	in.usb_open = 1;
 	in.cam = (cam_info_t){ .standard = true, .version = 0x100, .class = 14, .interfaces = 2, .formats = 2, .pipes = 7,
 		.format = { { "YUY2", CAM_PLAIN, 1, 6, { {640,480,1,30}, {352,288,2,30}, {320,240,3,30}, {176,144,4,30},

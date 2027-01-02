@@ -47,6 +47,7 @@ remote is being pressed.
 | MotionPlus | turning speed on all three axes, without a Nunchuk plugged in |
 | Everyone | all connected controllers at once |
 | USB | USB devices; press 1 to see how a webcam sends video |
+| Sound | Loudness, claps, blowing and hummed notes from a USB microphone |
 
 If a direction reads backwards, flip its sign in `to_vec` in `source/lab_wii.c`.
 Gesture sensitivity is at the top of `source/motion.c`.
@@ -63,6 +64,9 @@ Gesture sensitivity is at the top of `source/motion.c`.
     source/lab.c     controller test screens, no Wii code
     source/lab_wii.c reads the controllers for the test
     source/motion.c  gestures and turning speed, no Wii code
+    source/sound.c   hears claps, blowing and notes, no Wii code
+    source/usbmic.c  reads a microphone's description of itself, no Wii code
+    source/mic_wii.c gets sound from a USB microphone
     source/usbcam.c  reads a webcam's description of itself, no Wii code
     source/body.c    finds jumps, ducks and side steps in pictures, no Wii code.
                      Not used by the game yet: it needs a webcam driver first

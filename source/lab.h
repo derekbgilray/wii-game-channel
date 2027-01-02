@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include "dot.h"
 #include "motion.h"
+#include "sound.h"
 #include "usbcam.h"
 
 #define LAB_REMOTES 4
@@ -15,7 +16,7 @@
 
 typedef enum {
 	PAGE_REMOTE, PAGE_EXTENSION, PAGE_GAMECUBE, PAGE_LIGHTS, PAGE_MOTIONPLUS,
-	PAGE_EVERYONE, PAGE_USB, PAGE_COUNT
+	PAGE_EVERYONE, PAGE_USB, PAGE_SOUND, PAGE_COUNT
 } page_t;
 
 typedef struct { uint32_t mask; const char *name; } button_t; // lists end with a NULL name
@@ -47,6 +48,17 @@ typedef struct {
 	float trigger_l, trigger_r;
 } lab_pad_t;
 
+typedef enum { MIC_NONE, MIC_ON, MIC_ERROR } mic_state_t;
+#define LAB_MIC_BUSY (-1001) // still finishing from last time
+
+typedef struct {
+	mic_state_t state;
+	int error, rate;
+	uint16_t vendor, product;
+	int packets, lost; // pieces of sound that arrived, and that went missing
+	sound_t sound;
+} lab_mic_t;
+
 typedef struct {
 	lab_remote_t remote[LAB_REMOTES];
 	lab_pad_t pad[LAB_PADS];
@@ -57,6 +69,7 @@ typedef struct {
 	int usb_error; // 0 if it could be read
 	bool usb_slow; // the Wii only offers it the old, slow USB speed
 	cam_info_t cam;
+	lab_mic_t mic;
 } lab_input_t;
 
 typedef struct { motion_t motion; gesture_t last; int count; float peak; } lab_gestures_t;

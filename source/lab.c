@@ -355,12 +355,62 @@ static void page_usb(view_t v, int y, const lab_input_t *in)
 	y += LINE;
 	say(v, v.left, y, "Plug in the webcam. If a new line appears, the", COL_TEXT);
 	say(v, v.left, y + LINE, "Wii can see it. Then press 1 and take a photo.", COL_TEXT);
+	say(v, v.left, y + 2 * LINE, "One device may take up several lines.", COL_DIM);
+}
+
+static void page_sound(view_t v, int y, const lab_input_t *in)
+{
+	const lab_mic_t *m = &in->mic;
+	const sound_t *s = &m->sound;
+	char line[64], note[5];
+	if (m->state == MIC_NONE) {
+		say(v, v.left, y, "Plug in a USB microphone.", COL_TEXT);
+		say(v, v.left, y + LINE, "Rock Band and Guitar Hero ones should work.", COL_DIM);
+		return;
+	}
+	if (m->state == MIC_ERROR) {
+		snprintf(line, sizeof line, "Microphone stopped (error %d).", m->error);
+		say(v, v.left, y, line, COL_TEXT);
+		if (m->vendor) {
+			snprintf(line, sizeof line, "Vendor %04X  product %04X", m->vendor, m->product);
+			say(v, v.left, y + LINE, line, COL_TEXT);
+		}
+		say(v, v.left, y + 2 * LINE, "Unplug it and plug it in again.", COL_TEXT);
+		return;
+	}
+	bar(v, y, "Loudness", s->level, 96, true, " dB");
+	bar(v, y + LINE, "Room", s->quiet, 96, true, " dB");
+	y += 2 * LINE + 8;
+
+	// The last second or so, newest on the right.
+	int h = 96;
+	draw_fill(v.c, v.left, y, v.left + SOUND_HISTORY * 6, y + h, COL_SELECTED);
+	for (int i = 0; i < SOUND_HISTORY; i++) {
+		int level = s->history[(s->history_at + i) % SOUND_HISTORY];
+		level = level > h ? h : level;
+		draw_fill(v.c, v.left + i * 6, y + h - level, v.left + i * 6 + 4, y + h, COL_TILT);
+	}
+	y += h + 12;
+
+	say(v, v.left, y, s->loud ? "Loud: yes" : "Loud: no", s->loud ? COL_POINTER : COL_DIM);
+	say(v, v.left + 192, y, s->blowing ? "Blowing: yes" : "Blowing: no", s->blowing ? COL_POINTER : COL_DIM);
+	snprintf(line, sizeof line, "Claps: %d", s->claps);
+	say(v, v.left + 408, y, line, COL_TEXT);
+	y += LINE + 8;
+	sound_note(s->pitch, note);
+	if (s->pitch > 0)
+		snprintf(line, sizeof line, "Note: %s, %.0f Hz", note, clamp(s->pitch, 0, 9999));
+	else
+		snprintf(line, sizeof line, "Note: none. Try humming.");
+	say(v, v.left, y, line, s->pitch > 0 ? COL_POINTER : COL_DIM);
+	snprintf(line, sizeof line, "%04X:%04X  %d Hz  %d heard  %d lost", m->vendor, m->product, m->rate, m->packets, m->lost);
+	say(v, v.left, y + 2 * LINE, line, COL_DIM);
 }
 
 void lab_draw(const lab_t *l, const lab_input_t *in, canvas_t c, area_t a)
 {
 	static const char *titles[PAGE_COUNT] = {
-		"Wii Remote", "Plugged in", "GameCube", "Lights", "MotionPlus", "Everyone", "USB",
+		"Wii Remote", "Plugged in", "GameCube", "Lights", "MotionPlus", "Everyone", "USB", "Sound",
 	};
 	view_t v = { c, a.margin, a.w - a.margin, a.h - a.margin };
 	const lab_remote_t *r = &in->remote[l->shown];
@@ -386,7 +436,8 @@ void lab_draw(const lab_t *l, const lab_input_t *in, canvas_t c, area_t a)
 		case PAGE_LIGHTS:     page_lights(v, y, r); break;
 		case PAGE_MOTIONPLUS: page_motionplus(v, y, l, r); break;
 		case PAGE_EVERYONE:   page_everyone(v, y, in); break;
-		default:              page_usb(v, y, in); break;
+		case PAGE_USB:        page_usb(v, y, in); break;
+		default:              page_sound(v, y, in); break;
 	}
 	say(v, v.left, v.bottom - TEXT_H_PX(1), "-/+: change page   HOME: back to Miis", COL_DIM);
 }
