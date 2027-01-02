@@ -96,7 +96,7 @@ static void test_gyro(void)
 
 static uint32_t mem[W / 2 * H + 2];
 static const canvas_t c = { mem + 1, W, W, H };
-static const area_t a = { W, H, 32 };
+static const area_t a = { W, H, 32, 0 };
 static const button_t remote_b[] = { {1,"A"}, {2,"B"}, {4,"1"}, {8,"2"}, {16,"-"}, {32,"+"}, {64,"Up"},
 	{128,"Down"}, {256,"Left"}, {512,"Right"}, {0,NULL} };
 static const button_t classic_b[] = { {1,"A"}, {2,"B"}, {4,"X"}, {8,"Y"}, {16,"L"}, {32,"R"}, {64,"ZL"},

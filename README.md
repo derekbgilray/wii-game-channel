@@ -25,11 +25,11 @@ No local compiler? Push to GitHub and download `sd-card` from the Actions run.
 
 ## Controls
 
-Choose a Mii with Up, Down and A, or "No Mii" for a plain dot. The dot takes the
-Mii's name and favorite color.
+Choose a Mii with Up, Down and A, or "No Mii" for a plain dot. You play as a cartoon
+character drawn from that Mii's features, with its name and favorite color.
 
-Point at the TV to move the dot. A switches between pointing and tilting, B centers
-the dot, - reopens the Mii list, HOME exits. If tilt moves the wrong way, flip
+Point at the TV to move. A switches between pointing and tilting, B goes back
+to the middle, - reopens the Mii list, HOME exits. If tilt moves the wrong way, flip
 `TILT_RIGHT_SIGN` or `TILT_DOWN_SIGN` in `source/main.c`. Speed and smoothing are
 at the top of `source/dot.c`.
 
@@ -55,10 +55,11 @@ Gesture sensitivity is at the top of `source/motion.c`.
 
     source/main.c    Wii setup, controls, main loop
     source/dot.c     dot movement and drawing, no Wii code
-    source/mii.c     turns the Mii file into names and colors, no Wii code
+    source/mii.c     turns the Mii file into names and features, no Wii code
     source/mii_wii.c reads the Mii file from the console
     source/picker.c  the Mii list, no Wii code
-    source/player.c  the dot with its color and name, no Wii code
+    source/player.c  the player in the game, no Wii code
+    source/character.c  draws a character from a Mii's features, no Wii code
     source/lab.c     controller test screens, no Wii code
     source/lab_wii.c reads the controllers for the test
     source/motion.c  gestures and turning speed, no Wii code
@@ -72,7 +73,8 @@ Gesture sensitivity is at the top of `source/motion.c`.
 
 ## Miis
 
-The game only ever reads the console's Miis: names and favorite colors, no faces.
+The game only ever reads the console's Miis: names, colors and features. Characters are
+our own drawings, not Nintendo's art, so they resemble the Miis without matching them.
 It never changes them or copies them to the SD card, and `make test` fails if the
 code gains a call that could write to the Wii's storage. Never commit Mii data; the
 tests use made-up Miis. In Dolphin, the list shows the Miis in Dolphin's own storage.

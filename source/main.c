@@ -1,9 +1,9 @@
-// Placeholder game: pick a Mii, then move its dot around with the Wii Remote.
+// Placeholder game: pick a Mii, then move its character around with the Wii Remote.
 //   Up, Down, A       choose in the Mii list
 //   1                 controller test, from the Mii list
-//   Point at the TV   the dot follows
+//   Point at the TV   the character follows
 //   A                 switch between pointing and tilting
-//   B                 put the dot back in the middle
+//   B                 go back in the middle
 //   -                 back to the Mii list
 //   HOME              exit
 #include <stdlib.h>
@@ -68,7 +68,7 @@ int main(void)
 	WPAD_SetDataFormat(WPAD_CHAN_ALL, WPAD_FMT_BTNS_ACC_IR);
 	WPAD_SetVRes(WPAD_CHAN_ALL, rmode->fbWidth, rmode->xfbHeight);
 
-	area_t area = { rmode->fbWidth, rmode->xfbHeight, 32 };
+	area_t area = { rmode->fbWidth, rmode->xfbHeight, 32, 0 };
 	// A widescreen TV stretches the picture sideways, so draw narrower to stay round.
 	float ry = DOT_RADIUS;
 	float rx = CONF_GetAspectRatio() == CONF_ASPECT_16_9 ? ry * 0.75f : ry;
@@ -79,7 +79,9 @@ int main(void)
 	picker_init(&picker, status);
 	bool picking = true;
 
-	player_t player = { rx, ry, NULL };
+	static player_t player;
+	player.rx = rx;
+	player.ry = ry;
 	dot_t dot;
 	dot_center(&dot, area);
 	dot_t drawn[2] = { dot, dot }; // where the dot was last drawn in each buffer
@@ -103,7 +105,7 @@ int main(void)
 		canvas_t c = { xfb[back], rmode->fbWidth, rmode->fbWidth, rmode->xfbHeight };
 		if (picking) {
 			if (down & WPAD_BUTTON_A) {
-				player.mii = picker_choice(&picker, miis);
+				player_choose(&player, picker_choice(&picker, miis));
 				picking = false;
 				redraw = 2;
 			} else if (picker_move(&picker, held & WPAD_BUTTON_UP, held & WPAD_BUTTON_DOWN)) {
@@ -118,23 +120,23 @@ int main(void)
 				tilting = !tilting;
 			if (down & WPAD_BUTTON_B)
 				dot_center(&dot, area);
-			move_dot(&dot, area, tilting);
+			move_dot(&dot, player_area(&player, area), tilting);
 		}
 
 		// Draw on the hidden buffer, then show it.
 		if (picking) {
 			if (redraw > 0)
-				picker_draw(&picker, c, area, miis, status);
+				picker_draw(&picker, c, area, miis, status, rx / ry);
 		} else {
 			// Only what moved needs erasing, unless the list was just on screen.
 			if (redraw > 0)
 				draw_fill(c, 0, 0, c.w, c.h, COL_BACKGROUND);
 			else
-				player_erase(c, area, player, drawn[back]);
+				player_erase(c, area, &player, drawn[back]);
 			draw_fill(c, area.margin, area.margin, area.margin + text_width("POINT", 1),
 			          area.margin + TEXT_H_PX(1), COL_BACKGROUND);
 			draw_text(c, area.margin, area.margin, 1, tilting ? "TILT" : "POINT", COL_TEXT);
-			player_draw(c, area, player, dot, tilting ? COL_TILT : COL_POINTER);
+			player_draw(c, area, &player, dot, tilting ? COL_TILT : COL_POINTER);
 			drawn[back] = dot;
 		}
 		if (redraw > 0)

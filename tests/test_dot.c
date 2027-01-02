@@ -10,7 +10,7 @@
 
 int main(void)
 {
-	area_t a = { W, H, 32 };
+	area_t a = { W, H, 32, 0 };
 	dot_t d;
 
 	// pointer mode reaches its target and never leaves the safe area

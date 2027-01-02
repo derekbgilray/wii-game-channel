@@ -6,7 +6,7 @@
 ifeq ($(MAKECMDGOALS),test)
 # PC-only tests, no Wii compiler needed
 .PHONY: test
-PC_SOURCES := $(addprefix source/,body.c dot.c lab.c mii.c motion.c picker.c player.c text.c usbcam.c)
+PC_SOURCES := $(addprefix source/,body.c character.c dot.c lab.c mii.c motion.c picker.c player.c text.c usbcam.c)
 test:
 	@mkdir -p build-test
 	@# The console's Miis are read-only: fail if anything could write to its storage.

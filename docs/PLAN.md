@@ -60,7 +60,7 @@ Each one ends with something you can check on the TV.
 Keep game rules (movement, collision, scoring) in files that do not include
 Wii headers. They can then be tested on a PC.
 
-## Mii characters idea
+## Mii characters
 
 Draw our own Mii-like characters instead of colored dots. Each Mii's record, in the
 file we already read, also holds its height, build, skin tone, hair, eyes, eyebrows,
@@ -70,10 +70,12 @@ nose, mouth, glasses and facial hair, as numbered choices with sizes and positio
   No Nintendo face art or files.
 - Still read-only, and no Mii data in the repo. Tests use made-up Miis.
 
-1. Read the features in `source/mii.c`, tested on a PC. Check where each one is stored
-   against a published description before relying on it.
-2. Draw a head and body from skin tone, hair, height, build and favorite color.
-3. Add eyes, mouth and the rest, with a few original shapes for each feature.
+Built in `source/mii.c` and `source/character.c`, with 14 hair styles standing in for
+the console's 72, and similar groups for the other features. Positions in the file were
+checked against the published rkg-utils package (facts only, its code is GPL).
+
+*Still to do:* compare them with the real Miis on the Wii, and tune the skin tones,
+hair styles, positions and eyebrow angles. Eye angles are read but not drawn yet.
 
 ## Webcam idea
 

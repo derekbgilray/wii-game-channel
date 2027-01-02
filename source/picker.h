@@ -16,6 +16,8 @@ void picker_init(picker_t *p, int miis);
 // Call once per frame with the buttons held. Returns true if the list must be redrawn.
 bool picker_move(picker_t *p, bool up, bool down);
 const mii_t *picker_choice(const picker_t *p, const mii_t *miis); // NULL for "No Mii"
+// Shows the chosen Mii's character beside the list.
 // status is what mii_load returned: a Mii count, or a negative error code.
-void picker_draw(const picker_t *p, canvas_t c, area_t a, const mii_t *miis, int status);
+void picker_draw(const picker_t *p, canvas_t c, area_t a, const mii_t *miis, int status,
+                 float squeeze); // see character_draw
 #endif

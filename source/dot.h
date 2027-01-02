@@ -4,7 +4,9 @@
 #include <stdint.h>
 
 typedef struct { float x, y; } dot_t;
-typedef struct { int w, h, margin; } area_t; // margin keeps the dot off the TV's cropped edge
+// margin keeps things off the TV's cropped edge. extra_y keeps tall things further from
+// the top and bottom.
+typedef struct { int w, h, margin, extra_y; } area_t;
 
 // The Wii framebuffer stores two pixels per word: Y1 Cb Y2 Cr.
 typedef struct { uint32_t *px; int stride; int w, h; } canvas_t; // stride in pixels

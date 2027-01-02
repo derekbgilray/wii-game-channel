@@ -14,7 +14,7 @@ static float clampf(float v, float lo, float hi)
 static void keep_inside(dot_t *d, area_t a)
 {
 	d->x = clampf(d->x, a.margin, a.w - a.margin);
-	d->y = clampf(d->y, a.margin, a.h - a.margin);
+	d->y = clampf(d->y, a.margin + a.extra_y, a.h - a.margin - a.extra_y);
 }
 
 void dot_center(dot_t *d, area_t a)

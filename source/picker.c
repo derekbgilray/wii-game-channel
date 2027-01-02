@@ -1,5 +1,7 @@
 #include "picker.h"
 #include <stdio.h>
+#include <string.h>
+#include "character.h"
 #include "text.h"
 
 #define ROWS         7  // rows on screen at once
@@ -44,20 +46,37 @@ const mii_t *picker_choice(const picker_t *p, const mii_t *miis)
 	return p->selected > 0 ? &miis[p->selected - 1] : NULL;
 }
 
-void picker_draw(const picker_t *p, canvas_t c, area_t a, const mii_t *miis, int status)
+void picker_draw(const picker_t *p, canvas_t c, area_t a, const mii_t *miis, int status,
+                 float squeeze)
 {
 	int left = a.margin + 8, right = a.w - a.margin, y = a.margin + 8;
+	int list_right = left + 44 + 10 * TEXT_W(2) + 4;
 	draw_fill(c, 0, 0, c.w, c.h, COL_BACKGROUND);
 	draw_text(c, left, y, 2, "Choose a Mii", COL_TEXT);
 	y += 48;
 
 	for (int i = p->top; i < p->count && i < p->top + ROWS; i++, y += ROW_H) {
 		if (i == p->selected)
-			draw_fill(c, left - 8, y, right, y + ROW_H - 2, COL_SELECTED);
+			draw_fill(c, left - 8, y, list_right, y + ROW_H - 2, COL_SELECTED);
 		uint32_t color = i ? mii_color(miis[i - 1].color) : COL_POINTER;
 		draw_fill(c, left, y + 5, left + 28, y + 33, COL_TEXT);
 		draw_fill(c, left + 2, y + 7, left + 26, y + 31, color);
 		draw_text(c, left + 44, y + 4, 2, i ? miis[i - 1].name : "No Mii", COL_TEXT);
+	}
+
+	const mii_t *mii = picker_choice(p, miis);
+	if (mii) {
+		// Drawing a character is slow, so keep it until the choice changes.
+		static pixel_t look[SPRITE_MAX_W * SPRITE_MAX_H];
+		static mii_t drawn;
+		static float drawn_squeeze;
+		sprite_t s = { look, SPRITE_MAX_W, SPRITE_MAX_H };
+		if (memcmp(&drawn, mii, sizeof drawn) != 0 || drawn_squeeze != squeeze) {
+			character_draw(s, mii, squeeze);
+			drawn = *mii;
+			drawn_squeeze = squeeze;
+		}
+		sprite_draw(c, s, (list_right + right) / 2 - s.w / 2, a.margin + 72);
 	}
 
 	char line[48];
