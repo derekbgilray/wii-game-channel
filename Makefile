@@ -10,10 +10,14 @@ PC_SOURCES := $(addprefix source/,body.c character.c dot.c lab.c mii.c motion.c 
 test:
 	@mkdir -p build-test
 	@# The console's Miis are read-only: fail if anything could write to its storage.
-	@if grep -nE 'ISFS_(Write|Create|Delete|Rename|SetAttr|Format|OPEN_WRITE|OPEN_RW)|IOS_(Open|Write|Ioctl)' source/*; \
+	@# The only exceptions are these exact lines, which talk to the USB system.
+	@if grep -E 'ISFS_(Write|Create|Delete|Rename|SetAttr|Format|OPEN_WRITE|OPEN_RW)|IOS_(Open|Write|Ioctl)' source/* \
+		| grep -vxFf tests/allowed_calls.txt | grep .; \
 		then echo "source/ must never write to the Wii's storage"; exit 1; fi
 	@if grep -n 'ISFS_Open' source/* | grep -v 'ISFS_OPEN_READ'; \
 		then echo "ISFS_Open must use ISFS_OPEN_READ"; exit 1; fi
+	@if grep -n '"/dev/' source/* | grep -v '"/dev/usb/ven"'; \
+		then echo "source/ may only name the USB system"; exit 1; fi
 	cc -Wall -Wextra -g -o build-test/test_dot tests/test_dot.c source/dot.c
 	cc -Wall -Wextra -g -fsanitize=address,undefined -o build-test/test_mii tests/test_mii.c $(PC_SOURCES) -lm
 	cc -Wall -Wextra -g -fsanitize=address,undefined -o build-test/test_lab tests/test_lab.c $(PC_SOURCES) -lm
@@ -51,7 +55,7 @@ INCLUDES	:=
 CFLAGS	= -g -O2 -Wall $(MACHDEP) $(INCLUDE)
 CXXFLAGS	=	$(CFLAGS)
 
-LDFLAGS	=	-g $(MACHDEP) -Wl,-Map,$(notdir $@).map
+LDFLAGS	=	-g $(MACHDEP) -Wl,-Map,$(notdir $@).map -Wl,--wrap=IOS_Open
 
 #---------------------------------------------------------------------------------
 # any extra libraries we wish to link with the project

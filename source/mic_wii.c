@@ -36,6 +36,7 @@ static s32 finished(s32 result, void *which)
 
 static s32 ask(request_t *r)
 {
+	memset(r->data, MIC_BLANK, PACKETS * info.packet);
 	for (int i = 0; i < PACKETS; i++)
 		r->sizes[i] = info.packet;
 	r->waiting = true;
@@ -63,18 +64,20 @@ static void fail(lab_mic_t *mic, s32 error)
 static s32 switch_on(void)
 {
 	static u8 rate[32] ATTRIBUTE_ALIGN(32);
-	// It may already be set up, so a refusal here is not the end.
-	USB_SetConfiguration(device, info.config);
-	s32 ret = USB_SetAlternativeInterface(device, info.interface, info.alt);
+	u8 config = 0;
+	if (USB_GetConfiguration(device, &config) < 0 || config == 0) // usually done already
+		USB_SetConfiguration(device, info.config);
+	s32 ret = usb_switch(device, info.interface, info.alt);
 	if (ret < 0)
 		return ret;
 	if (info.set_rate) {
 		rate[0] = info.rate & 255;
 		rate[1] = info.rate >> 8 & 255;
 		rate[2] = info.rate >> 16;
-		ret = USB_WriteCtrlMsg(device, USB_REQTYPE_ENDPOINT_SET, SET_CURRENT, RATE_SETTING, info.address, 3, rate);
+		// Many microphones have one fixed rate and refuse this, which is fine.
+		USB_WriteCtrlMsg(device, USB_REQTYPE_ENDPOINT_SET, SET_CURRENT, RATE_SETTING, info.address, 3, rate);
 	}
-	return ret < 0 ? ret : 0;
+	return 0;
 }
 
 void mic_start(lab_mic_t *mic, const usb_device_entry *list, int count)
@@ -122,13 +125,15 @@ void mic_update(lab_mic_t *mic)
 		} else {
 			failures = 0;
 			for (int i = 0; i < PACKETS; i++) {
-				if (r->sizes[i] > info.packet) { // an error code, not a size
+				// Each packet has its own place, however full it is.
+				const u8 *data = r->data + i * info.packet;
+				int len = mic_filled(&info, data, r->sizes[i]);
+				if (!len) {
 					mic->lost++;
 					continue;
 				}
 				mic->packets++;
-				// Each packet has its own place, however full it is.
-				int got = mic_samples(&info, r->data + i * info.packet, r->sizes[i], samples, MAX_PACKET / 2);
+				int got = mic_samples(&info, data, len, samples, MAX_PACKET / 2);
 				sound_hear(&mic->sound, samples, got);
 			}
 		}
@@ -146,7 +151,7 @@ void mic_stop(lab_mic_t *mic)
 	// Without new requests it runs dry by itself, in well under a tenth of a second.
 	for (int i = 0; i < 12 && any_waiting(); i++)
 		VIDEO_WaitVSync();
-	USB_SetAlternativeInterface(device, info.interface, 0); // tells it to stop sending
+	usb_switch(device, info.interface, 0); // tells it to stop sending
 	USB_CloseDevice(&device);
 	opened = false;
 	mic->state = MIC_NONE;

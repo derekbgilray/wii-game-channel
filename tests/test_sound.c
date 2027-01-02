@@ -57,6 +57,16 @@ static void test_description(void)
 	const uint8_t raw[] = { 9, 0x34, 0x12, 1, 2, 3, 9, 0x00, 0x80, 1, 2, 3, 7, 7 };
 	int16_t out[4];
 	assert(mic_samples(&m, raw, sizeof raw, out, 4) == 2 && out[0] == 0x1234 && out[1] == -32768);
+
+	// how full a packet is, with and without an honest answer from the Wii
+	uint8_t box[96];
+	m = (mic_info_t){ .channels = 1, .bytes = 2, .packet = 96 };
+	memset(box, MIC_BLANK, sizeof box);
+	assert(mic_filled(&m, box, 96) == 0 && mic_filled(&m, box, 36960) == 0 && mic_filled(&m, box, 0) == 0);
+	memset(box, 0, 44);
+	assert(mic_filled(&m, box, 44) == 44 && mic_filled(&m, box, 96) == 44 && mic_filled(&m, box, 36960) == 44);
+	box[43] = MIC_BLANK; // half a sample may look blank by chance
+	assert(mic_filled(&m, box, 96) == 44 && mic_filled(&m, box, 21) == 20);
 }
 
 static sound_t s;

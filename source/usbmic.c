@@ -77,6 +77,20 @@ bool mic_parse(const uint8_t *data, size_t len, mic_info_t *out)
 	return found;
 }
 
+int mic_filled(const mic_info_t *m, const uint8_t *data, int reported)
+{
+	int step = m->channels * m->bytes, len = m->packet;
+	if (step <= 0)
+		return 0;
+	if (reported >= 0 && reported < len)
+		len = reported;
+	for (len -= len % step; len > 0; len -= step)
+		for (int i = len - step; i < len; i++)
+			if (data[i] != MIC_BLANK)
+				return len;
+	return 0;
+}
+
 int mic_samples(const mic_info_t *m, const uint8_t *data, int len, int16_t *out, int max)
 {
 	int step = m->channels * m->bytes, count = 0;

@@ -10,4 +10,6 @@ s32 usb_describe(const usb_device_entry *dev, u8 *data, u32 size);
 // Newer Wii software lists each part of a device separately. Opens the part with this
 // interface number, out of the count devices in list that match dev.
 s32 usb_open_part(const usb_device_entry *list, int count, const usb_device_entry *dev, u8 interface, s32 *fd);
+// Picks one of a part's settings, such as on or off for a microphone.
+s32 usb_switch(s32 fd, u8 interface, u8 setting);
 #endif

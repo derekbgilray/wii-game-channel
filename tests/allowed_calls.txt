@@ -1,0 +1,4 @@
+source/usb_wii.c:s32 __real_IOS_Open(const char *path, u32 mode);
+source/usb_wii.c:s32 __wrap_IOS_Open(const char *path, u32 mode)
+source/usb_wii.c:	s32 fd = __real_IOS_Open(path, mode);
+source/usb_wii.c:		s32 ret = IOS_Ioctl(usb_system, USB_SET_SETTING, ask, sizeof ask, NULL, 0);
