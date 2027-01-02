@@ -122,17 +122,59 @@ static void read_all(lab_input_t *in, u32 pads)
 	}
 }
 
-// Only lists what is plugged in. Nothing is opened or changed.
-static void read_usb(lab_input_t *in)
+static usb_device_entry found[LAB_USB_MAX];
+
+static void list_usb(lab_input_t *in)
 {
-	usb_device_entry found[LAB_USB_MAX];
+	usb_device_entry now[LAB_USB_MAX];
 	u8 count = 0;
-	memset(found, 0, sizeof found);
-	s32 ret = USB_GetDeviceList(found, LAB_USB_MAX, 0, &count);
+	memset(now, 0, sizeof now);
+	s32 ret = USB_GetDeviceList(now, LAB_USB_MAX, 0, &count);
 	in->usb_count = ret < 0 ? ret : count > LAB_USB_MAX ? LAB_USB_MAX : count;
+	if (memcmp(now, found, sizeof now) != 0)
+		in->usb_open = 0; // something was plugged in or out
+	memcpy(found, now, sizeof now);
 	for (int i = 0; i < in->usb_count; i++) {
 		in->usb[i].vendor = found[i].vid;
 		in->usb[i].product = found[i].pid;
+	}
+}
+
+// Asks a device to describe itself. This only reads: no setting on it is changed.
+static s32 describe_usb(const usb_device_entry *dev, cam_info_t *cam)
+{
+	static u8 data[4096] ATTRIBUTE_ALIGN(32);
+	const u8 read = USB_CTRLTYPE_DIR_DEVICE2HOST | USB_CTRLTYPE_TYPE_STANDARD | USB_CTRLTYPE_REC_DEVICE;
+	s32 fd;
+	memset(cam, 0, sizeof *cam);
+	memset(data, 0, sizeof data);
+	s32 ret = USB_OpenDevice(dev->device_id, dev->vid, dev->pid, &fd);
+	if (ret < 0)
+		return ret;
+	// The first 9 bytes say how long the whole description is.
+	ret = USB_ReadCtrlMsg(fd, read, USB_REQ_GETDESCRIPTOR, USB_DT_CONFIG << 8, 0, USB_DT_CONFIG_SIZE, data);
+	if (ret >= 0) {
+		u32 len = data[2] | data[3] << 8;
+		if (len > sizeof data)
+			len = sizeof data;
+		if (len >= USB_DT_CONFIG_SIZE)
+			ret = USB_ReadCtrlMsg(fd, read, USB_REQ_GETDESCRIPTOR, USB_DT_CONFIG << 8, 0, len, data);
+		if (ret >= 0)
+			ret = cam_parse(data, len, cam) ? 0 : LAB_USB_DAMAGED;
+	}
+	USB_CloseDevice(&fd);
+	return ret;
+}
+
+static void next_usb(lab_input_t *in)
+{
+	if (in->usb_count <= 0)
+		return;
+	in->usb_open = (in->usb_open + 1) % (in->usb_count + 1); // after the last, the list
+	if (in->usb_open) {
+		const usb_device_entry *dev = &found[in->usb_open - 1];
+		in->usb_slow = dev->device_id == 0; // only the old USB driver gives no ID
+		in->usb_error = describe_usb(dev, &in->cam);
 	}
 }
 
@@ -181,6 +223,7 @@ void lab_run(GXRModeObj *rmode, void *xfb[2], int *back, area_t area)
 	bool remote_rumble[LAB_REMOTES] = { false }, pad_rumble[LAB_PADS] = { false };
 	memset(&lab, 0, sizeof lab);
 	memset(&in, 0, sizeof in);
+	memset(found, 0, sizeof found);
 	s32 usb = USB_Initialize();
 	u32 frame = 0;
 
@@ -202,10 +245,12 @@ void lab_run(GXRModeObj *rmode, void *xfb[2], int *back, area_t area)
 			if (usb < 0)
 				in.usb_count = usb;
 			else if (lab.page == PAGE_USB)
-				read_usb(&in);
+				list_usb(&in);
 			switch_motionplus(&in, lab.page == PAGE_MOTIONPLUS);
 		}
 		frame++;
+		if (lab.page == PAGE_USB && usb >= 0 && (down & WPAD_BUTTON_1))
+			next_usb(&in);
 		lab_update(&lab, &in);
 
 		for (int i = 0; i < LAB_REMOTES; i++) {

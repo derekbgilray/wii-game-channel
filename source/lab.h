@@ -6,10 +6,12 @@
 #include <stdint.h>
 #include "dot.h"
 #include "motion.h"
+#include "usbcam.h"
 
 #define LAB_REMOTES 4
 #define LAB_PADS    4
 #define LAB_USB_MAX 8
+#define LAB_USB_DAMAGED (-1000) // the device's description made no sense
 
 typedef enum {
 	PAGE_REMOTE, PAGE_EXTENSION, PAGE_GAMECUBE, PAGE_LIGHTS, PAGE_MOTIONPLUS,
@@ -51,6 +53,10 @@ typedef struct {
 	struct { bool on; float kg[4]; } board; // front left, front right, back left, back right
 	int usb_count; // or a negative error code
 	struct { uint16_t vendor, product; } usb[LAB_USB_MAX];
+	int usb_open;  // which device is being looked at, from 1. 0 shows the list
+	int usb_error; // 0 if it could be read
+	bool usb_slow; // the Wii only offers it the old, slow USB speed
+	cam_info_t cam;
 } lab_input_t;
 
 typedef struct { motion_t motion; gesture_t last; int count; float peak; } lab_gestures_t;

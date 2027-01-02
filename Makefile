@@ -6,7 +6,7 @@
 ifeq ($(MAKECMDGOALS),test)
 # PC-only tests, no Wii compiler needed
 .PHONY: test
-PC_SOURCES := $(addprefix source/,dot.c lab.c mii.c motion.c picker.c player.c text.c)
+PC_SOURCES := $(addprefix source/,body.c dot.c lab.c mii.c motion.c picker.c player.c text.c usbcam.c)
 test:
 	@mkdir -p build-test
 	@# The console's Miis are read-only: fail if anything could write to its storage.
@@ -17,9 +17,11 @@ test:
 	cc -Wall -Wextra -g -o build-test/test_dot tests/test_dot.c source/dot.c
 	cc -Wall -Wextra -g -fsanitize=address,undefined -o build-test/test_mii tests/test_mii.c $(PC_SOURCES) -lm
 	cc -Wall -Wextra -g -fsanitize=address,undefined -o build-test/test_lab tests/test_lab.c $(PC_SOURCES) -lm
+	cc -Wall -Wextra -g -O1 -fsanitize=address,undefined -o build-test/test_cam tests/test_cam.c $(PC_SOURCES) -lm
 	./build-test/test_dot
 	./build-test/test_mii
 	./build-test/test_lab
+	./build-test/test_cam
 else
 
 ifeq ($(strip $(DEVKITPPC)),)

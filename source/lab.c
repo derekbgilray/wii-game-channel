@@ -72,7 +72,7 @@ static void say(view_t v, int x, int y, const char *s, uint32_t color)
 {
 	char line[64];
 	int room = (v.right - x) / TEXT_W(1);
-	if (room <= 0) return;
+	if (room <= 0 || y + TEXT_H_PX(1) > v.bottom) return;
 	snprintf(line, sizeof line < (size_t)room + 1 ? sizeof line : (size_t)room + 1, "%s", s);
 	draw_text(v.c, x, y, 1, line, color);
 }
@@ -273,6 +273,61 @@ static void page_everyone(view_t v, int y, const lab_input_t *in)
 	say(v, v.left, y + 10, "A line turns yellow while a button is held.", COL_TEXT);
 }
 
+// Adds a word to a line, starting a new line when it is full.
+static void flow(view_t v, int *x, int *y, int indent, const char *word, uint32_t color)
+{
+	int w = text_width(word, 1);
+	if (*x + w > v.right) {
+		*x = v.left + indent;
+		*y += LINE;
+	}
+	say(v, *x, *y, word, color);
+	*x += w + TEXT_W(1);
+}
+
+static void page_usb_device(view_t v, int y, const lab_input_t *in)
+{
+	const cam_info_t *c = &in->cam;
+	char line[64];
+	int n = in->usb_open - 1;
+	snprintf(line, sizeof line, "Device %d: vendor %04X  product %04X", in->usb_open, in->usb[n].vendor,
+	         in->usb[n].product);
+	say(v, v.left, y, line, COL_POINTER);
+	y += LINE;
+	if (in->usb_error) {
+		snprintf(line, sizeof line, "Could not read it (error %d).", in->usb_error);
+		say(v, v.left, y, line, COL_TEXT);
+		return;
+	}
+	say(v, v.left, y, cam_verdict(c), COL_TEXT);
+	y += LINE;
+	snprintf(line, sizeof line, "Class %02X  UVC %X.%02X  Parts %d  USB %s", c->class, c->version >> 8,
+	         c->version & 255, c->interfaces, in->usb_slow ? "1 (slow)" : "2");
+	say(v, v.left, y, line, COL_TEXT);
+	y += LINE + 6;
+
+	for (int i = 0; i < c->formats; i++) {
+		const cam_format_t *f = &c->format[i];
+		int x = v.left;
+		snprintf(line, sizeof line, "%s:", f->name);
+		flow(v, &x, &y, 24, line, COL_POINTER);
+		for (int k = 0; k < f->count; k++) {
+			snprintf(line, sizeof line, "%dx%d@%d", f->size[k].w, f->size[k].h, f->size[k].fps);
+			flow(v, &x, &y, 24, line, COL_TEXT);
+		}
+		y += LINE;
+	}
+	y += 6;
+	int x = v.left;
+	flow(v, &x, &y, 24, c->pipes ? "Ways to send:" : "No way to send video found.", COL_POINTER);
+	for (int i = 0; i < c->pipes; i++) {
+		const cam_pipe_t *p = &c->pipe[i];
+		snprintf(line, sizeof line, "%s%d.%d/%02X:%d", p->bulk ? "bulk" : "iso", p->interface, p->alt,
+		         p->address, p->bytes);
+		flow(v, &x, &y, 24, line, COL_TEXT);
+	}
+}
+
 static void page_usb(view_t v, int y, const lab_input_t *in)
 {
 	char line[64];
@@ -281,16 +336,25 @@ static void page_usb(view_t v, int y, const lab_input_t *in)
 		say(v, v.left, y, line, COL_TEXT);
 		return;
 	}
+	int count = in->usb_count < LAB_USB_MAX ? in->usb_count : LAB_USB_MAX;
+	if (count)
+		say(v, v.left, v.bottom - TEXT_H_PX(1) - LINE, in->usb_open ? "1: next device" : "1: look closer",
+		    COL_POINTER);
+	if (in->usb_open > 0 && in->usb_open <= count) {
+		v.bottom -= 2 * LINE; // leave room for the help lines
+		page_usb_device(v, y, in);
+		return;
+	}
 	snprintf(line, sizeof line, "USB devices found: %d", in->usb_count);
 	say(v, v.left, y, line, COL_POINTER);
 	y += LINE + 6;
-	for (int i = 0; i < in->usb_count && i < LAB_USB_MAX; i++, y += LINE) {
+	for (int i = 0; i < count; i++, y += LINE) {
 		snprintf(line, sizeof line, "%d: vendor %04X  product %04X", i + 1, in->usb[i].vendor, in->usb[i].product);
 		say(v, v.left, y, line, COL_TEXT);
 	}
 	y += LINE;
 	say(v, v.left, y, "Plug in the webcam. If a new line appears, the", COL_TEXT);
-	say(v, v.left, y + LINE, "Wii can see it. Write its numbers down.", COL_TEXT);
+	say(v, v.left, y + LINE, "Wii can see it. Then press 1 and take a photo.", COL_TEXT);
 }
 
 void lab_draw(const lab_t *l, const lab_input_t *in, canvas_t c, area_t a)

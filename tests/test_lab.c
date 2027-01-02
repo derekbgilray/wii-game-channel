@@ -155,6 +155,27 @@ static void test_screens(const char *dir)
 
 	static const char *names[] = { "remote", "nunchuk", "gamecube", "lights", "mplus_wait", "everyone", "usb" };
 	for (int p = 0; p < PAGE_COUNT; p++) { l.page = p; draw(&l, &in, dir, names[p]); }
+	in.usb_open = 1;
+	in.cam = (cam_info_t){ .standard = true, .version = 0x100, .class = 14, .interfaces = 2, .formats = 2, .pipes = 7,
+		.format = { { "YUY2", CAM_PLAIN, 1, 6, { {640,480,1,30}, {352,288,2,30}, {320,240,3,30}, {176,144,4,30},
+			{160,120,5,30}, {1280,1024,6,8} } }, { "MJPG", CAM_JPEG, 2, 1, { {640,480,1,30} } } } };
+	for (int i = 0; i < 7; i++) in.cam.pipe[i] = (cam_pipe_t){ 1, i + 1, 0x81, false, 128 << i };
+	l.page = PAGE_USB;
+	draw(&l, &in, dir, "usb_open");
+	in.usb_error = -7;
+	draw(&l, &in, dir, "usb_error");
+	in.usb_error = 0;
+	memset(&in.cam, 0xFF, sizeof in.cam); // the fullest and widest it can be
+	in.cam.standard = true;
+	in.cam.formats = CAM_FORMATS;
+	in.cam.pipes = CAM_PIPES;
+	for (int i = 0; i < CAM_PIPES; i++) in.cam.pipe[i].bulk = i & 1;
+	for (int i = 0; i < CAM_FORMATS; i++) {
+		strcpy(in.cam.format[i].name, "WIDE");
+		in.cam.format[i].count = CAM_SIZES;
+		in.cam.format[i].kind = CAM_OTHER_FORMAT;
+	}
+	draw(&l, &in, dir, "usb_full");
 	r->ext = EXT_CLASSIC;
 	r->ext_buttons = classic_b;
 	l.page = PAGE_EXTENSION;

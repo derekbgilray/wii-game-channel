@@ -2,9 +2,9 @@
 
 **Goal:** a game you wrote, with its own icon on the Wii Menu.
 **Assumption:** this is an original homebrew game, not a repackaged commercial one.
-**Status:** placeholder game written (pick a Mii, then move its dot with the Wii
-Remote). The logic passes tests on a PC and GitHub Actions compiles it for the Wii.
-Not yet confirmed on a real Wii, including whether it is allowed to read the Miis.
+**Status:** runs on a real Wii from the Homebrew Channel. Reading the saved Miis,
+pointing, tilting and the controller test are confirmed there. Not tried yet:
+MotionPlus, the Balance Board, and anything to do with the webcam.
 
 ## Main decision: build the game first, the WAD last
 
@@ -45,7 +45,8 @@ Each one ends with something you can check on the TV.
    *Added:* a Mii picker. The dot takes a saved Mii's name and favorite color.
    *Done when:* the real Wii lists its own Miis, and the chosen one shows in the game.
    *Added:* a controller test, to learn what works before choosing the mechanic.
-   *Done when:* every controller we own has been tried on each page.
+   *Done when:* every controller we own has been tried on each page. Done, apart
+   from MotionPlus and the Balance Board, which we do not have to hand.
 2. **Draws.** Add GRRLIB, a sprite, and a steady 60 fps loop.
    *Done when:* a sprite follows the pointer smoothly on the real Wii.
 3. **Plays.** One mechanic, one level, win and lose, restart.
@@ -64,9 +65,13 @@ Wii headers. They can then be tested on a PC.
 Big movements only: jump, duck and side to side, for one or two people. Compare each
 picture to an empty background and follow each person's outline in their own half.
 
-1. Check that the Wii lists the webcam on the controller test's USB page.
+The camera is a Ubisoft/Hercules WC04, which was sold for the Wii game Your Shape.
+
+1. On the controller test's USB page, see that the Wii lists it, then press 1 to read
+   how it sends video. *Ready to try when the camera arrives.*
 2. Get a picture from it. This is the hard part: it needs our own driver.
-3. Detect the movements, in PC-tested code.
+3. Detect the movements. *Written in `source/body.c`, but only tested on made-up
+   pictures, so expect to tune it with real ones.*
 
 Stop after step 1 or 2 if it fails. The remote's infrared camera is the fallback.
 
